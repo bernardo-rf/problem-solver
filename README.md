@@ -1,6 +1,6 @@
 # Problem Solver
 
-A repository dedicated to solving problems using Java 25 LTS, following best practices and clean code principles.
+A repository dedicated to solving problems using Java 21 LTS, following best practices and clean code principles.
 
 ## Overview
 
@@ -12,7 +12,7 @@ This repository contains solutions to various LeetCode problems, organized by ca
 
 ## Prerequisites
 
-- **Java 25 LTS** (or later)
+- **Java 21 LTS** (or later)
 - **Maven 3.6+** (for dependency management and building)
 
 ## Project Structure
