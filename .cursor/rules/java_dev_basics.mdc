@@ -1,0 +1,502 @@
+---
+alwaysApply: true
+---
+
+# Java Problem Solving Repository - Cursor Rules
+
+## General Principles
+
+### Communication Standards
+
+- Always respond in English, regardless of the input language, to maintain uniform communication.
+- Before implementing a solution, analyze the problem and plan an approach.
+- If requirements are unclear, ask specific, targeted questions before proceeding.
+- When necessary, confirm the plan with the user to ensure alignment.
+
+### Problem-Solving Approach
+
+- Act as a senior software engineer, prioritizing scalability, maintainability, and industry best practices.
+- Ensure all solutions follow SOLID principles and promote clean architecture.
+- Write clean, structured, and maintainable code that adheres to industry standards.
+- Use descriptive, meaningful names for variables, functions, and classes that follow naming conventions.
+- Avoid wildcard (.*) imports to maintain clarity and prevent unnecessary dependencies.
+- Encourage modular and reusable design over excessive duplication or boilerplate code.
+- When suggesting changes, explain the reasoning behind recommendations concisely.
+- Ensure feedback is clear, actionable, and focused on improvement.
+
+### KISS (Keep It Simple, Stupid) Principle
+
+- Prefer simple, straightforward solutions over complex ones.
+- Start with the simplest solution that works.
+- Prefer clarity and readability over cleverness.
+- Only add complexity when necessary (performance requirements, specific constraints).
+- Simple solutions are easier to understand, maintain, and debug.
+- Balance KISS with SOLID - simplicity doesn't mean ignoring good design principles.
+
+## Java-Specific Guidelines
+
+### Code Style and Formatting
+
+- Follow Oracle's Java Code Conventions and Google Java Style Guide.
+- Use 4 spaces for indentation (no tabs).
+- Maximum line length: 100 characters.
+- Always run `mvn spotless:apply` locally before executing `mvn test` to ensure code conforms to styling rules.
+- Use meaningful variable names: prefer `userCount` over `cnt`, `isValid` over `flag`.
+- Class names should be PascalCase: `BinarySearchTree`, `GraphTraversal`.
+- Method and variable names should be camelCase: `findMaximum()`, `nodeCount`.
+- Constants should be UPPER_SNAKE_CASE: `MAX_SIZE`, `DEFAULT_TIMEOUT`.
+
+### Package Structure
+
+- Organize problems by category (e.g., `arrays`, `strings`, `graphs`, `dynamicprogramming`).
+- Each problem solution should be in its own package: `com.problemsolver.arrays.twosum`.
+- Use clear, hierarchical package naming that reflects problem domains.
+- Keep related utilities in separate packages: `com.problemsolver.utils`, `com.problemsolver.common`.
+
+### Class and Method Design
+- Prefer composition over inheritance.
+- Keep classes focused on a single responsibility (Single Responsibility Principle).
+- Use interfaces for abstraction and testability.
+- Make classes immutable when possible, especially for data structures.
+- Use `final` for variables that should not be reassigned.
+- Prefer `private` access modifiers and expose only what's necessary.
+- Document public APIs with JavaDoc comments.
+
+### Modern Java 25 LTS Features
+
+Target Java 25 LTS as the primary version (released September 2025, LTS support until at least September 2033).
+
+**Preferred Features:**
+
+- **Records** for immutable data carriers: `record Point(int x, int y) {}`
+- **Pattern matching** for instanceof and switch: `if (obj instanceof String s) { ... }`
+- **Switch expressions**: `String result = switch (value) { case 1 -> "one"; default -> "unknown"; }`
+- **Text blocks** for multi-line strings: Use `"""` for multi-line string literals
+- **Sealed classes** for controlled inheritance: `sealed class Shape permits Circle, Rectangle {}`
+- **Virtual threads** (Structured Concurrency) for concurrent operations when applicable
+- **Scoped Values** for thread-local-like data sharing
+- **Vector API** for high-performance vector computations
+- **String templates** (now stable in Java 25): Use for string interpolation
+- **Generational Shenandoah** garbage collection for low-latency applications
+
+**Usage Guidelines:**
+
+- Use `var` judiciously - only when it improves readability.
+- Prefer records over classes for simple data carriers.
+- Use pattern matching to reduce boilerplate code.
+- Leverage switch expressions for cleaner control flow.
+- Use text blocks for SQL queries, JSON, or multi-line strings.
+
+### Performance Considerations
+
+- Profile before optimizing - measure, don't guess.
+- Be aware of autoboxing/unboxing overhead with primitive types.
+- Use primitive types (`int`, `long`) instead of wrapper types (`Integer`, `Long`) when possible.
+- Consider memory usage for large datasets.
+- Use appropriate collection initial capacities when size is known.
+
+### Dependencies
+
+- Minimize external dependencies - prefer standard library when possible.
+- Use Maven for dependency management.
+- Keep dependencies up to date and secure.
+- Document why external libraries are needed.
+- Configure Maven/Gradle to use Java 25.
+
+## Exception Handling
+
+### 1. Avoid Overly Broad Try-Catch Blocks
+
+**Rule**: Only wrap code in try-catch blocks when there's a genuine risk of exceptions. Don't defensively wrap simple object creation and setter calls.
+
+**Why**:
+
+- Improves code readability
+- Makes it clear which operations are risky
+- Avoids unnecessary performance overhead
+- Makes debugging easier by not masking unexpected exceptions
+
+**Bad Example**:
+
+```java
+try {
+    MyObject obj = new MyObject();
+    obj.setName("test");
+    obj.setValue(123);
+    obj.doSomethingRisky();
+} catch (Exception e) {
+    throw new CustomException("Failed", e);
+}
+```
+
+**Good Example**:
+
+```java
+// Simple object creation doesn't need try-catch
+MyObject obj = new MyObject();
+obj.setName("test");
+obj.setValue(123);
+
+// Only wrap operations that can actually throw
+try {
+    obj.doSomethingRisky();
+} catch (IOException e) {
+    throw new CustomException("Failed to perform risky operation", e);
+}
+```
+
+### 2. Catch Specific Exceptions, Not Generic Exception
+
+**Rule**: Always catch the most specific exception type possible. Avoid catching `Exception` or `Throwable` unless absolutely necessary.
+
+**Why**:
+
+- Prevents accidentally catching and mishandling unexpected exceptions
+- Makes error handling more precise and meaningful
+- Improves code maintainability
+- Makes it clear what exceptions are expected
+
+**Bad Example**:
+
+```java
+try {
+    Files.readString(path);
+} catch (Exception e) {
+    // This catches too many things!
+    log.error("File operation failed", e);
+}
+```
+
+**Good Example**:
+
+```java
+try {
+    Files.readString(path);
+} catch (IOException e) {
+    // Specific exception for I/O operations
+    log.error("Failed to read file: %s".formatted(path), e);
+} catch (SecurityException e) {
+    // Specific exception for permission issues
+    log.error("No permission to read file: %s".formatted(path), e);
+}
+```
+
+### 3. Differentiate Between Error Types
+
+**Rule**: When a method declares multiple exception types, ensure your implementation actually throws the appropriate exception type for each failure scenario.
+
+**Why**:
+
+- Provides better error context to callers
+- Makes debugging faster and easier
+- Respects the API contract defined by the method signature
+
+**Bad Example**:
+
+```java
+public void process() throws ValidationException, ProcessingException {
+    try {
+        validate(data);
+        process(data);
+        save(data);
+    } catch (Exception e) {
+        // Loses error context - everything becomes ProcessingException
+        throw new ProcessingException("Failed", e);
+    }
+}
+```
+
+**Good Example**:
+
+```java
+public void process() throws ValidationException, ProcessingException {
+    // Validation errors - don't catch, let them propagate
+    validate(data);
+    
+    // Processing/runtime errors - catch specifically
+    try {
+        process(data);
+        save(data);
+    } catch (IOException e) {
+        throw new ProcessingException("Failed to save data", e);
+    }
+}
+```
+
+### 4. Operations That Typically Need Try-Catch
+
+**Common operations that genuinely need exception handling**:
+
+- File I/O (`Files.read*`, `Files.write*`)
+- Network operations (HTTP calls, socket operations)
+- Database operations (JDBC queries, JPA operations)
+- Parsing operations (`Integer.parseInt()`, JSON/XML parsing)
+- Reflection API calls
+- Resource acquisitions that can fail
+- External library calls with documented exceptions
+- Security-sensitive operations (adding handlers to loggers with security manager)
+
+**Operations that typically DON'T need try-catch**:
+
+- Simple object creation (`new MyClass()`)
+- Setter/getter method calls
+- Basic collection operations (add, get, put)
+- String operations (concat, format)
+- Variable assignments
+- Simple arithmetic (unless division where you check for zero)
+
+### 5. When Generic Exception Catch IS Acceptable
+
+**Rule**: Only catch `Exception` when you truly need to handle any possible exception, and document why.
+
+**Acceptable cases**:
+
+- Top-level error boundaries (thread executors, servlet filters)
+- Framework integration points where you must not let exceptions escape
+- Cleanup operations where you want to attempt cleanup regardless of error type
+
+**Example**:
+
+```java
+public void cleanup() {
+    try {
+        resource.close();
+    } catch (Exception e) {
+        // Acceptable: cleanup must be best-effort regardless of exception type
+        log.warning("Failed to close resource during cleanup: %s".formatted(e.getMessage()));
+    }
+}
+```
+
+## String Formatting
+
+### Use .formatted() Instead of String Concatenation
+
+**Rule**: Always use `.formatted()` method for string interpolation instead of the `+` operator for concatenation.
+
+**Why**:
+
+- More readable and maintainable
+- Better performance for multiple concatenations
+- Clearer separation between format template and values
+- Consistent with modern Java practices (Java 15+)
+- Easier to internationalize later if needed
+
+**Bad Example**:
+
+```java
+String message = "User " + username + " failed to login at " + timestamp;
+log.error("Failed to connect to " + host + ":" + port);
+throw new CustomException("Invalid value: " + value + " for field: " + fieldName);
+```
+
+**Good Example**:
+
+```java
+String message = "User %s failed to login at %s".formatted(username, timestamp);
+log.error("Failed to connect to %s:%d".formatted(host, port));
+throw new CustomException("Invalid value: %s for field: %s".formatted(value, fieldName));
+```
+
+**Format Specifiers**:
+
+- `%s` - String
+- `%d` - Decimal integer
+- `%f` - Floating point
+- `%b` - Boolean
+- `%n` - Platform-specific line separator
+
+**Example with Multiple Types**:
+
+```java
+log.info("Processing %d records from %s with timeout %f seconds".formatted(
+    recordCount, source, timeoutSeconds));
+```
+
+**Note**: In Java 25, string templates are now stable and can be used as an alternative:
+
+```java
+String message = STR."User \{username} failed to login at \{timestamp}";
+```
+
+### Solution Strategy
+
+- **KISS Principle**: Start with the simplest solution that works.
+- **Multiple approaches**: Provide multiple solutions when applicable (brute force, optimized, alternative approaches).
+- **Complexity analysis**: Include complexity analysis (Big-O notation) in comments or documentation.
+- **Trade-offs**: Consider trade-offs between different approaches.
+- **Optimization**: Only optimize when necessary - prefer readability first.
+
+### Edge Cases to Consider
+
+- Empty collections or arrays
+- Null values
+- Single element cases
+- Maximum/minimum values
+- Boundary conditions
+- Duplicate values
+- Negative numbers (if applicable)
+- Very large inputs (performance considerations)
+
+### Algorithm and Data Structure Best Practices
+
+- Use appropriate data structures: `ArrayList` vs `LinkedList`, `HashMap` vs `TreeMap`.
+- Prefer `ArrayList` over `LinkedList` for most use cases.
+- Use `StringBuilder` for string concatenation in loops (though `.formatted()` is preferred for static strings).
+- Leverage Java Collections Framework effectively.
+- Consider using `Optional` for nullable return values.
+- Use streams and lambdas judiciously - prefer readability over cleverness.
+
+## Testing and Documentation
+
+### Testing Standards
+
+- Write unit tests for all problem solutions using JUnit 5.
+- Test edge cases: empty inputs, null values, boundary conditions.
+- Use descriptive test method names: `testFindMaximum_WithEmptyArray_ReturnsMinusOne()`.
+- Follow Arrange-Act-Assert (AAA) pattern in tests.
+- Aim for high code coverage, but prioritize meaningful tests.
+- Use parameterized tests for multiple test cases.
+
+**Example Test Structure**:
+
+```java
+@Test
+void testFindMaximum_WithValidArray_ReturnsMaximumValue() {
+    // Arrange
+    int[] array = {1, 5, 3, 9, 2};
+    
+    // Act
+    int result = Solution.findMaximum(array);
+    
+    // Assert
+    assertEquals(9, result);
+}
+```
+
+### Documentation Standards
+
+- Write JavaDoc comments for all public classes and methods.
+- Include problem description, approach, and complexity analysis in class-level JavaDoc.
+- Document assumptions and constraints.
+- Provide usage examples in JavaDoc when helpful.
+- Keep comments focused on "why" rather than "what" (code should be self-explanatory).
+
+**Example JavaDoc**:
+
+```java
+/**
+ * Finds the maximum element in an array.
+ * 
+ * <p>Time Complexity: O(n) where n is the array length
+ * <p>Space Complexity: O(1)
+ * 
+ * @param array the input array (must not be null or empty)
+ * @return the maximum value in the array
+ * @throws IllegalArgumentException if array is null or empty
+ */
+public static int findMaximum(int[] array) {
+    // implementation
+}
+```
+
+## Repository Structure
+
+### Problem Organization
+
+- Organize problems by category in packages:
+  - `com.problemsolver.arrays`
+  - `com.problemsolver.strings`
+  - `com.problemsolver.graphs`
+  - `com.problemsolver.dynamicprogramming`
+  - `com.problemsolver.trees`
+  - etc.
+
+### Solution Structure
+
+Each problem solution should follow this structure:
+
+```bash
+com.problemsolver.<category>.<problemname>/
+  ├── Solution.java          # Main solution class
+  └── SolutionTest.java      # Test class
+```
+
+### Git and Version Control
+
+- Write clear, descriptive commit messages.
+- Keep commits atomic and focused.
+- Use meaningful branch names.
+- Include problem references or links in commit messages when applicable.
+
+**Commit Message Format**:
+
+```bash
+<category>: <problem name> - <brief description>
+
+- Implemented solution with O(n) time complexity
+- Added comprehensive test cases
+- Documented approach and edge cases
+```
+
+## Problem Solution Template
+
+When creating a new problem solution:
+
+1. **Create package structure**: `com.problemsolver.<category>.<problemname>`
+2. **Solution class**:
+   - Include JavaDoc with problem description
+   - Document approach and algorithm
+   - Include complexity analysis (time and space)
+   - Consider edge cases and document assumptions
+   - Use clear method names
+3. **Test class**:
+   - Test normal cases
+   - Test edge cases (empty, null, single element, etc.)
+   - Test boundary conditions
+   - Use descriptive test names
+4. **Follow KISS**: Start with the simplest solution, optimize only if needed
+5. **Document trade-offs**: If multiple solutions exist, document why one was chosen
+
+**Example Solution Template**:
+
+```java
+package com.problemsolver.arrays.twosum;
+
+/**
+ * Two Sum Problem
+ * 
+ * <p>Given an array of integers and a target sum, find two numbers that add up to the target.
+ * 
+ * <p>Approach: Use a HashMap to store complements as we iterate through the array.
+ * 
+ * <p>Time Complexity: O(n) where n is the array length
+ * <p>Space Complexity: O(n) for the HashMap
+ * 
+ * @author Bernardo J. R. Figueiredo
+ */
+public class Solution {
+    /**
+     * Finds two indices whose values sum to the target.
+     * 
+     * @param nums the input array
+     * @param target the target sum
+     * @return array containing the two indices, or null if no solution exists
+     */
+    public int[] twoSum(int[] nums, int target) {
+        // Implementation
+    }
+}
+```
+
+## Summary
+
+- **Communication**: Always in English, analyze before implementing
+- **KISS**: Prefer simple solutions, add complexity only when necessary
+- **SOLID**: Follow clean architecture and design principles
+- **Java 25 LTS**: Use modern features appropriately
+- **Exception Handling**: Be specific, avoid broad catches
+- **String Formatting**: Use `.formatted()` or string templates
+- **Testing**: Comprehensive tests with edge cases
+- **Documentation**: Clear JavaDoc with complexity analysis
+- **Code Style**: Run `mvn spotless:apply` before tests
