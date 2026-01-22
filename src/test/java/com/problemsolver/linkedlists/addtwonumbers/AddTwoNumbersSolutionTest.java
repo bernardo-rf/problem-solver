@@ -35,9 +35,23 @@ class AddTwoNumbersSolutionTest {
 
   @Test
   void testAddTwoNumbers_WithCarryOver_ReturnsCorrectResult() {
-    ListNode l1 = new ListNode(9, new ListNode(9, new ListNode(9, new ListNode(9, new ListNode(9, new ListNode(9, new ListNode(9)))))));
+    ListNode l1 =
+        new ListNode(
+            9,
+            new ListNode(
+                9,
+                new ListNode(
+                    9, new ListNode(9, new ListNode(9, new ListNode(9, new ListNode(9)))))));
     ListNode l2 = new ListNode(9, new ListNode(9, new ListNode(9, new ListNode(9))));
-    ListNode expected = new ListNode(8, new ListNode(9, new ListNode(9, new ListNode(9, new ListNode(0, new ListNode(0, new ListNode(0, new ListNode(1))))))));
+    ListNode expected =
+        new ListNode(
+            8,
+            new ListNode(
+                9,
+                new ListNode(
+                    9,
+                    new ListNode(
+                        9, new ListNode(0, new ListNode(0, new ListNode(0, new ListNode(1))))))));
     ListNode result = solution.addTwoNumbers(l1, l2);
     assertEquals(expected, result);
   }

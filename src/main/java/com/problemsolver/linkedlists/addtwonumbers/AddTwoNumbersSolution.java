@@ -4,8 +4,8 @@ package com.problemsolver.linkedlists.addtwonumbers;
  * Add Two Numbers Problem (#2)
  *
  * <p>You are given two non-empty linked lists representing two non-negative integers. The digits
- * are stored in reverse order, and each of their nodes contains a single digit. Add the two
- * numbers and return the sum as a linked list.
+ * are stored in reverse order, and each of their nodes contains a single digit. Add the two numbers
+ * and return the sum as a linked list.
  *
  * <p>You may assume the two numbers do not contain any leading zero, except the number 0 itself.
  *
@@ -40,7 +40,7 @@ public class AddTwoNumbersSolution {
    * @throws IllegalArgumentException if either input list is null
    */
   public ListNode addTwoNumbers(ListNode l1, ListNode l2) {
-   
+
     if (l1 == null || l2 == null) {
       throw new IllegalArgumentException("Input linked lists cannot be null");
     }
