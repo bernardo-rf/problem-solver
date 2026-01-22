@@ -11,7 +11,10 @@ updates:
     commit-message:
       prefix: "deps"
       include: "scope"
-    reviewers:
-      # Add a GitHub username here to be assigned as reviewer
-    ignore:
-      # Dependencies to ignore
+    # Optional: Uncomment and add reviewers if needed
+    # reviewers:
+    #   - "your-username"
+    # Optional: Uncomment and add dependencies to ignore if needed
+    # ignore:
+    #   - dependency-name: "org.example:library"
+    #     update-types: ["version-update:semver-major"]
