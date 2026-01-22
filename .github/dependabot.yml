@@ -12,9 +12,6 @@ updates:
       prefix: "deps"
       include: "scope"
     reviewers:
-      # Add your GitHub username here if you want to be assigned as reviewer
-      # - "your-username"
+      # Add a GitHub username here to be assigned as reviewer
     ignore:
-      # Dependencies to ignore (uncomment and add if needed)
-      # - dependency-name: "org.example:library"
-      #   update-types: ["version-update:semver-major"]
+      # Dependencies to ignore
