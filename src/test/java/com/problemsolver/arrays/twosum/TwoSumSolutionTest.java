@@ -6,13 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class SolutionTest {
+class TwoSumSolutionTest {
 
-  private Solution solution;
+  private TwoSumSolution solution;
 
   @BeforeEach
   void setUp() {
-    solution = new Solution();
+    solution = new TwoSumSolution();
   }
 
   @Test
