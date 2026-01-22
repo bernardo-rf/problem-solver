@@ -24,7 +24,7 @@ import java.util.Map;
  *
  * @author Bernardo J. R. Figueiredo
  */
-public class Solution {
+public class TwoSumSolution {
 
   public int[] twoSum(int[] nums, int target) {
     if (nums == null) {
